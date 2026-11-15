@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파스타 마피아</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#EFE6D0;--paper2:#FBF4E4;--ink:#33302A;--soft:#8a7d64;--tomato:#C0442E;--basil:#5E8F5A;--mustard:#E0A92E;--squid:#2B2A33;--line:#DCCBA4;--wood:#B98A4E;}
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.45;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+  h1,h2,.serif{font-family:"Gowun Batang",serif}
+  .btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;background:var(--tomato);color:var(--paper2);font-family:inherit;font-size:16px;padding:12px 22px;border-radius:14px;box-shadow:3px 4px 0 rgba(51,48,42,.22);transition:transform .1s,box-shadow .1s}
+  .btn:active{transform:translate(1px,2px);box-shadow:1px 2px 0 rgba(51,48,42,.2)}
+  .btn.ghost{background:transparent;color:#3f6b50;border:2px solid var(--basil);box-shadow:none}
+  .btn.sm{font-size:14px;padding:9px 15px;border-radius:11px}
+  .screen{display:none}.screen.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+
+  /* 타이틀 / 역할 / 결과 = 중앙 */
+  .mid{max-width:460px;margin:0 auto;padding:40px 18px;text-align:center}
+  #title .logo{width:140px;margin:0 auto 4px;display:block}
+  #title h1{font-size:40px;margin-bottom:4px}
+  .sub{color:var(--soft);font-size:15px}
+  .badge{display:inline-block;background:var(--paper2);border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;font-size:12.5px;color:var(--soft);margin:14px 0 22px}
+  .rolecard{background:var(--paper2);border:2px solid var(--ink);border-radius:22px;padding:24px 20px;max-width:330px;margin:18px auto;box-shadow:4px 6px 0 rgba(51,48,42,.14)}
+  .rolecard .ava{width:110px;margin:0 auto 8px;display:block}
+  .rolecard .rn{font-family:"Gowun Batang",serif;font-weight:700;font-size:25px}
+  .rolecard .team{font-size:14px;margin:2px 0 10px}
+  .rolecard .team.m{color:var(--tomato)}.rolecard .team.t{color:var(--basil)}
+  .rolecard .rd{font-size:14px;color:#5f574a}
+
+  /* 게임(데스크톱 가로) */
+  #game .bar{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px}
+  #game .bar .day{font-family:"Gowun Batang",serif;font-weight:700;font-size:19px}
+  #game .bar .right{display:flex;gap:8px}
+  .chip2{background:var(--paper2);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;color:var(--soft);cursor:pointer}
+  .board{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:400px 1fr;gap:18px;padding:0 20px 30px;align-items:start}
+  .panel{background:var(--paper2);border:1.5px solid var(--line);border-radius:18px;box-shadow:2px 4px 0 rgba(51,48,42,.07)}
+  .tableTitle{font-family:"Gowun Batang",serif;font-weight:700;font-size:14px;color:var(--soft);padding:12px 14px 2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 14px}
+  .pc{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:9px 6px 7px;position:relative;text-align:center}
+  .pc .ava{width:50px;height:50px;display:block;margin:0 auto 2px}
+  .pc .nm{font-size:12.5px;word-break:keep-all}
+  .pc .role{font-size:10px;color:var(--soft)}
+  .pc.you{border-color:var(--basil);border-width:2px;background:#F0F5EC}
+  .pc.dead{opacity:.5;filter:grayscale(.4)}.pc.dead .nm{text-decoration:line-through;color:var(--soft)}
+  .pc.sel{outline:3px solid var(--tomato);outline-offset:1px}
+  .pc.pick{cursor:pointer;transition:transform .1s}.pc.pick:hover{transform:translateY(-2px)}.pc.pick:active{transform:scale(.96)}
+  .pc .tag{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9.5px;color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .pc .rice{position:absolute;inset:0 0 18px 0;display:grid;place-items:center;font-size:24px}
+
+  .stage{display:flex;flex-direction:column;min-height:430px}
+  .phaseLbl{font-family:"Gowun Batang",serif;font-weight:700;font-size:14px;color:var(--soft);padding:13px 16px 6px}
+  .log{flex:1;overflow-y:auto;max-height:52vh;padding:4px 16px 10px;display:flex;flex-direction:column;gap:8px}
+  .log::-webkit-scrollbar{width:6px}.log::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .msg{display:flex;gap:9px;align-items:flex-start;animation:fade .25s ease}
+  .msg .mav{width:34px;height:34px;flex:0 0 auto}
+  .msg .mb{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:7px 11px;font-size:14px;max-width:88%}
+  .msg .mb .who{font-weight:700;font-size:12px;color:var(--soft);display:block;margin-bottom:1px}
+  .msg.me .mb{background:#E7F0E0;border-color:#C2D8B2;margin-left:auto}
+  .sys{background:#E8DCC2;border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;color:#5f574a}
+  .sys.bad{background:#F4DDD6;border-color:#E0B3A6;color:#7a3a2c}
+  .sys.good{background:#E3EFDC;border-color:#BBD7AC;color:#3f6b50}
+  .sys.big{font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;text-align:center}
+  .act{border-top:1.5px solid var(--line);padding:12px 16px;background:var(--paper2);border-radius:0 0 18px 18px}
+  .ask{font-size:14px;color:#5f574a;margin-bottom:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+  .chip{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13.5px;cursor:pointer}
+  .chip:hover{border-color:var(--basil)}
+  .inrow{display:flex;gap:8px}
+  .inrow input{flex:1;font-family:inherit;font-size:14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+  .inrow input:focus{outline:none;border-color:var(--basil)}
+  .center{text-align:center}
+  footer{text-align:center;color:var(--soft);font-size:11.5px;padding:6px 0 22px}
+  @media(max-width:760px){ .board{grid-template-columns:1fr} .log{max-height:40vh} }
+  .overlay{position:fixed;inset:0;background:rgba(51,48,42,.5);z-index:70;display:none;align-items:center;justify-content:center;padding:20px}
+  .overlay.on{display:flex;animation:fade .2s ease}
+  .modal{background:var(--paper2);border:2px solid var(--ink);border-radius:20px;max-width:450px;width:100%;max-height:86vh;overflow-y:auto;padding:22px;box-shadow:5px 7px 0 rgba(51,48,42,.2)}
+  .modal h2{font-size:21px;margin-bottom:2px;text-align:center}
+  .modal .rc{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .modal .rc .ic{font-size:26px;flex:0 0 auto;width:30px;text-align:center}
+  .modal .rc .t{font-family:"Gowun Batang",serif;font-weight:700;font-size:16px}
+  .modal .rc .t span{font-size:12px;font-weight:400;margin-left:6px}
+  .modal .rc .d{font-size:13px;color:#5f574a;margin-top:3px;line-height:1.55}
+  .modal .rc .w{font-size:12px;color:#8a7d64;margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- 타이틀 -->
+<section class="screen on" id="title"><div class="mid">
+  <svg class="logo" viewBox="0 0 120 120"><ellipse cx="60" cy="98" rx="40" ry="8" fill="#33302A" opacity=".08"/><circle cx="60" cy="58" r="42" fill="#FBF4E4" stroke="#33302A" stroke-width="3"/><circle cx="60" cy="58" r="31" fill="#2B2A33"/><g stroke="#4a4654" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 54 q10 -8 20 0 t18 2"/><path d="M40 62 q12 8 22 2 t18 -2"/><path d="M44 70 q10 6 20 0"/></g><circle cx="52" cy="52" r="2.5" fill="#6b6678"/><circle cx="70" cy="60" r="2" fill="#6b6678"/></svg>
+  <h1>파스타 마피아</h1>
+  <p class="sub">접시 사이에 숨은 <b>먹물파스타</b>를 찾아라</p>
+  <span class="badge">🧠 자가학습 봇 · 밸런스 50:50</span>
+  <div><button class="btn" id="startBtn">🍝 시작하기</button></div>
+  <p class="sub" style="margin-top:18px">8접시 · 먹물파스타 2 · 셰프 1 · 진공포장 1</p>
+</div></section>
+
+<!-- 역할 -->
+<section class="screen" id="role"><div class="mid">
+  <h1 style="font-size:22px">너의 정체는…</h1>
+  <div class="rolecard" id="roleCard"></div>
+  <button class="btn" id="roleOk">확인했어 ▶</button>
+</div></section>
+
+<!-- 게임 -->
+<section class="screen" id="game">
+  <div class="bar"><span class="day" id="dayLbl">1일차</span><div class="right"><span class="chip2" id="info">ℹ️ 역할</span><span class="chip2" id="mut">🔊 소리</span></div></div>
+  <div class="board">
+    <div class="panel"><div class="tableTitle" id="tableTitle">🍽️ 주방 식탁</div><div class="grid" id="grid"></div></div>
+    <div class="panel stage"><div class="phaseLbl" id="phaseLbl">—</div><div class="log" id="log"></div><div class="act" id="act"></div></div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section class="screen" id="over"><div class="mid">
+  <div class="rolecard" id="overCard"></div>
+  <button class="btn" id="again">다시 한 판 ▶</button>
+</div></section>
+
+<div class="overlay" id="ov"><div class="modal" id="modal"></div></div>
+<footer>파스타 마피아 · 규칙기반 자가학습 봇</footer>
+
+<script>
+const LEARNED={killSuccess:0.775,T:{wTrust:30.33,wMislynch:0,wDefend:0,bandwagon:9.41,noise:0.50,voteTemp:3.44,chefUncert:0.178,docSelf:0.319,docTrust:0.691},M:{killTrusted:0.874,coord:0.502,avoidAlly:0.683,voteTemp:3,blend:0.299}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const qs=new URLSearchParams(location.search);
+const clamp=(x,a,b)=>x<a?a:(x>b?b:x), ri=(n)=>(Math.random()*n)|0, pick=a=>a[ri(a.length)];
+function softmaxPick(ids,sc,t){if(ids.length===1)return ids[0];let m=-1e9;for(const s of sc)if(s>m)m=s;const w=ids.map((_,i)=>Math.exp((sc[i]-m)/Math.max(.001,t)));let s=w.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<ids.length;i++){r-=w[i];if(r<=0)return ids[i];}return ids[ids.length-1];}
+
+const PASTA=[["까르보나라","#E8DCBF"],["봉골레","#CFDAB8"],["로제","#D98C8C"],["알리오올리오","#B7A24E"],["토마토","#C0442E"],["페스토","#5E8F5A"],["라구","#8A5A3B"],["감바스","#D98A3E"]];
+const ROLEINFO={
+  mafia:{name:"먹물파스타",team:"먹물팀",cls:"m",icon:"🦑",
+    desc:"밤마다 동료 먹물과 함께 접시 하나를 골라 먹물로 뒤덮어 <b>밥반찬</b>으로 만든다. 낮에는 평범한 파스타인 척 섞여서 의심을 다른 접시로 돌려라. 동료가 누군지는 서로 안다.",
+    win:"먹물 수가 남은 파스타 수와 같아지면 승리"},
+  chef:{name:"셰프",team:"파스타팀",cls:"t",icon:"🥢",
+    desc:"밤마다 접시 하나를 <b>젓가락으로 휘저어</b> 먹물인지 아닌지 확인한다. 가장 강력한 정보원이지만, 정체를 밝히는 순간 먹물의 1순위 표적이 된다. 언제 커밍아웃할지가 핵심.",
+    win:"먹물파스타를 모두 냄비에 넣으면 승리"},
+  wrap:{name:"진공포장",team:"파스타팀",cls:"t",icon:"📦",
+    desc:"밤마다 접시 하나(자기 자신도 가능)를 <b>진공포장</b>해, 그날 밤 먹물에게 당해도 밥반찬이 되지 않게 지킨다. 누가 표적일지 읽어 지켜주는 게 승부처.",
+    win:"먹물파스타를 모두 냄비에 넣으면 승리"},
+  citizen:{name:"평범한 파스타",team:"파스타팀",cls:"t",icon:"🍝",
+    desc:"특수 능력은 없다. 하지만 자기소개의 거짓말을 간파하고 토론·투표로 먹물을 추리해 냄비에 넣는 핵심 전력이다. 숫자가 곧 힘.",
+    win:"먹물파스타를 모두 냄비에 넣으면 승리"}
+};
+function avatar(color,sz,dead,squid){
+  if(dead)return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><ellipse cx="32" cy="52" rx="20" ry="4" fill="#33302A" opacity=".1"/><path d="M14 40 h36 a18 10 0 0 1 -36 0 z" fill="#9C6B3F"/><path d="M16 40 a16 7 0 0 1 32 0 z" fill="#F3EEDF"/><circle cx="26" cy="37" r="3" fill="#fff"/><circle cx="34" cy="35" r="3" fill="#fff"/><circle cx="40" cy="38" r="2.6" fill="#fff"/></svg>`;
+  const s=squid?"#2B2A33":color,n=squid?"#55505f":"#E8C05A";
+  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><ellipse cx="32" cy="54" rx="22" ry="5" fill="#33302A" opacity=".08"/><circle cx="32" cy="32" r="23" fill="#FBF4E4" stroke="#33302A" stroke-width="2.4"/><circle cx="32" cy="32" r="16" fill="${s}"/><g stroke="${n}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M20 30 q7 -5 13 0 t12 1"/><path d="M19 35 q8 5 14 1 t12 -1"/><path d="M23 40 q7 4 13 0"/></g></svg>`;
+}
+
+let G=null;
+function newGame(){
+  const forced=qs.get('role');
+  const players=PASTA.map((p,i)=>({id:i,name:p[0],color:p[1],alive:true,you:i===0}));
+  const roles=['mafia','mafia','chef','wrap','citizen','citizen','citizen','citizen'];
+  for(let i=roles.length-1;i>0;i--){const j=ri(i+1);[roles[i],roles[j]]=[roles[j],roles[i]];}
+  players.forEach((p,i)=>{p.role=roles[i];p.mafia=roles[i]==='mafia';});
+  if(forced){const cur=players[0].role,sw=players.findIndex(p=>p.role===forced);if(sw>0){players[0].role=forced;players[sw].role=cur;players.forEach(p=>p.mafia=p.role==='mafia');}}
+  const mafiaIds=players.filter(p=>p.mafia).map(p=>p.id);
+  const S={};players.forEach(b=>{if(b.you)return;S[b.id]={};players.forEach(t=>{if(t.id!==b.id)S[b.id][t.id]=50;});});
+  players.filter(p=>p.mafia&&!p.you).forEach(b=>mafiaIds.forEach(m=>{if(m!==b.id)S[b.id][m]=0;}));
+  G={players,mafiaIds,S,round:0,phase:'',muted:false,youKnows:{},chefKnows:{},claims:{},youHeat:40};
+}
+const alive=()=>G.players.filter(p=>p.alive);
+const aliveMafia=()=>G.players.filter(p=>p.alive&&p.mafia);
+const aliveTown=()=>G.players.filter(p=>p.alive&&!p.mafia);
+const me=()=>G.players[0];
+const nm=id=>G.players[id].name;
+function winner(){const am=aliveMafia().length,at=aliveTown().length;if(am===0)return'town';if(am>=at)return'mafia';return null;}
+function show(id){$$('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');}
+function speak(t){if(G.muted||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';const ko=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ko'));if(ko)u.voice=ko;speechSynthesis.speak(u);}
+
+// 로그
+function clearLog(){$('#log').innerHTML='';}
+function logMsg(p,text){const d=document.createElement('div');d.className='msg'+(p.you?' me':'');d.innerHTML=`<div class="mav">${avatar(p.color,34,!p.alive,p.you&&me().mafia)}</div><div class="mb"><span class="who">${p.name}${p.you?' (나)':''}</span>${text}</div>`;$('#log').appendChild(d);$('#log').scrollTop=1e9;}
+function logSys(text,tone){const d=document.createElement('div');d.className='sys'+(tone?' '+tone:'');d.innerHTML=text;$('#log').appendChild(d);$('#log').scrollTop=1e9;}
+function header(t){$('#phaseLbl').textContent=t;}
+function renderGrid(opts){opts=opts||{};$('#tableTitle').textContent=opts.title||'🍽️ 주방 식탁';
+  $('#grid').innerHTML=G.players.map(p=>{const dead=!p.alive;const sq=(p.you&&me().mafia)||(opts.revealMafia&&p.mafia);
+    let tag='';if(p.you)tag='<span class="tag" style="background:#5E8F5A">나</span>';
+    if(opts.ally&&opts.ally.includes(p.id)&&!p.you)tag='<span class="tag" style="background:#C0442E">먹물</span>';
+    const known=G.youKnows[p.id];if(known!==undefined)tag=`<span class="tag" style="background:${known?'#C0442E':'#5E8F5A'}">${known?'먹물':'결백'}</span>`;
+    const pk=opts.pick&&p.alive&&(opts.includeYou||!p.you)&&!(opts.noAlly&&p.mafia);
+    return `<div class="pc ${p.you?'you':''} ${dead?'dead':''} ${pk?'pick':''}" data-id="${p.id}">${tag}${dead?'<div class="rice">🍚</div>':''}<div class="ava">${avatar(p.color,50,dead,sq)}</div><div class="nm">${p.name}</div></div>`;
+  }).join('');
+  if(opts.pick)$$('#grid .pc.pick').forEach(e=>e.onclick=()=>opts.pick(+e.dataset.id));
+}
+function act(html){$('#act').innerHTML=html;}
+
+// ---- 흐름 ----
+$('#startBtn').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.getVoices();newGame();const r=me().role,inf=ROLEINFO[r];
+  $('#roleCard').innerHTML=`<div class="ava">${avatar(me().color,110,false,me().mafia)}</div><div class="rn">${inf.icon} ${inf.name}</div><div class="team ${inf.cls}">${inf.team}</div><div class="rd">${inf.desc}</div><div class="rd" style="margin-top:8px;color:#8a7d64">🎯 ${inf.win}</div>${me().mafia?`<div class="rd" style="margin-top:8px;color:#C0442E">동료 먹물: ${G.players.filter(p=>p.mafia&&!p.you).map(p=>p.name).join(', ')}</div>`:''}`;
+  show('role');};
+$('#roleOk').onclick=()=>{show('game');introDay();};
+
+// 1일차: 자기소개 (진실/거짓) → 투표 없이 밤
+const INTRO_CIT=["난 그냥 평범한 파스타야, 특별할 거 없어.","믿어줘, 난 면이랑 소스뿐인 결백한 접시야.","난 조용히 살고 싶은 평범한 파스타일 뿐이야.","수상하게 보지 마, 난 진짜 아무것도 아니야.","난 어제 막 삶아진 신입이라 아무것도 몰라.","소스 하나는 자신 있는 평범한 파스타, 그게 나야.","난 끝까지 남아서 먹물 꼭 잡을 거야.","면발까지 걸고 맹세해, 난 결백해."];
+const INTRO_BLUFF=["나? 난 진공포장이야. 날 건들면 손해 볼걸.","사실 내가 셰프야. 아직 정보는 없지만 날 믿어.","난 평범한 파스타야… 진짜라니까?","난 결백해. 오히려 말 많은 쪽이 수상하지 않아?","난 아무 능력 없는 접시야, 왜 날 의심해?","먹물? 난 오히려 먹물을 제일 싫어하는 파스타야.","난 조용한 편이지만 그게 죄는 아니잖아?"];
+function introDay(){
+  G.round=1;G.phase='intro';$('#dayLbl').textContent='1일차';header('🌞 1일차 · 자기소개 (거짓말 조심!)');clearLog();renderGrid({ally:me().mafia?G.mafiaIds:null});
+  logSys('첫 아침, 식탁에 둘러앉은 접시들이 차례로 자기소개를 한다. <b>진실도 거짓도 섞여 있다.</b>','big');
+  const others=G.players.filter(p=>!p.you);
+  let i=0;
+  (function step(){
+    if(i>=others.length){ yourSpeech('intro'); return; }
+    const b=others[i++];
+    let line;
+    if(b.mafia){ line=pick(INTRO_BLUFF); if(/진공포장|셰프/.test(line)){G.claims[b.id]=/셰프/.test(line)?'chef':'wrap';} }
+    else { line = Math.random()<0.25 ? pick(INTRO_BLUFF).replace(/진공포장|셰프/,'평범한 파스타') : pick(INTRO_CIT); }
+    logMsg(b,line);
+    // 거짓 역할주장 → 다른 봇들 약간 신뢰(혹은 충돌 시 의심)
+    setTimeout(step, qs.get('auto')?0:420);
+  })();
+}
+
+// 네 발언 입력 (자기소개/토론 공용)
+function yourSpeech(ctx){
+  if(!me().alive){ return ctx==='intro'?toNight():toVote(); }
+  const chips = ctx==='intro'
+    ? [['난 평범한 파스타야','defend'],['난 셰프야 (블러핑/진실)','claimChef'],['난 진공포장이야','claimWrap'],['패스','pass']]
+    : [['난 결백해!','defend'],['나 셰프야, 먹물 지목','claimChef'],['조용히 넘어가자','pass']];
+  let picked=null;
+  act(`<div class="ask">${ctx==='intro'?'너의 자기소개야. 접시를 탭해 "쟤 수상해"도 가능.':'한마디 해봐. 접시를 탭하면 그 접시를 지목하는 거야.'}</div>
+    <div class="chips">${chips.map((c,i)=>`<span class="chip" data-i="${i}">${c[0]}</span>`).join('')}</div>
+    <div class="inrow"><input id="utext" placeholder="직접 입력… (예: 토마토가 수상해 / 난 결백해)" maxlength="40"><button class="btn sm" id="usend">말하기</button></div>`);
+  $$('#act .chip').forEach(e=>e.onclick=()=>{const c=chips[+e.dataset.i];applyYourLine(c[1],null,c[0],ctx);});
+  $('#usend').onclick=()=>{const t=$('#utext').value.trim();applyYourLine('free',t,t,ctx);};
+  renderGrid({ally:me().mafia?G.mafiaIds:null, pick:(id)=>{ if(!me().alive)return; applyYourLine('accuse',id,`${nm(id)}가 수상해`,ctx); }});
+}
+function cred(){ return clamp(100-G.youHeat,10,100)/100; } // 네 신뢰도(남들이 널 덜 의심할수록↑)
+function applyYourLine(kind,arg,display,ctx){
+  logMsg(me(), display||'…');
+  const k=cred();
+  if(kind==='accuse'||(kind==='free'&&arg&&G.players.some(p=>!p.you&&p.alive&&arg.includes(p.name.slice(0,2))))){
+    let tid=arg;
+    if(kind==='free'){const hit=G.players.find(p=>!p.you&&p.alive&&arg.includes(p.name.slice(0,2)));tid=hit?hit.id:null;}
+    if(tid!=null){ alive().forEach(b=>{if(b.you||b.mafia)return;G.S[b.id][tid]=clamp((G.S[b.id][tid]??50)+10*k,0,100);});
+      // 반응
+      const r=alive().filter(p=>!p.you&&!p.mafia&&p.id!=tid);
+      if(r.length&&Math.random()<0.7){const bb=pick(r);logMsg(bb, Math.random()<k?`음, ${nm(tid)} 수상한 거 나도 느꼈어.`:`글쎄, 네가 더 수상한데 ${me().name}?`);}
+      G.youHeat=clamp(G.youHeat+ (Math.random()<0.4?4:0),0,100);
+    }
+  } else if(kind==='defend'){ alive().forEach(b=>{if(b.you)return;G.S[b.id][0]=clamp((G.S[b.id][0]??50)-7,0,100);}); G.youHeat=clamp(G.youHeat-5,0,100);
+    if(Math.random()<0.5){const bb=pick(alive().filter(p=>!p.you));logMsg(bb,'흠… 일단 알겠어.');}
+  } else if(kind==='claimChef'||kind==='claimWrap'){
+    G.claims[0]=kind==='claimChef'?'chef':'wrap';
+    const conflict=Object.entries(G.claims).some(([id,r])=>+id!==0&&r===G.claims[0]);
+    alive().forEach(b=>{if(b.you)return;G.S[b.id][0]=clamp((G.S[b.id][0]??50)+(conflict?12:-6),0,100);});
+    logMsg(me(), kind==='claimChef'?'내가 셰프다. 날 믿어.':'내가 진공포장이야.');
+    const bb=pick(alive().filter(p=>!p.you));
+    logMsg(bb, conflict?`어? 셰프/진공포장은 이미 누가 주장했는데? 둘 중 하나는 먹물이네.`:`오… 진짜면 중요한 정보네.`);
+    G.youHeat=clamp(G.youHeat+(conflict?10:0),0,100);
+  }
+  // 발언 끝 → 진행
+  act(`<div class="center"><button class="btn" id="go">${ctx==='intro'?'🌙 밤이 된다 ▶':'🗳️ 투표하기 ▶'}</button></div>`);
+  $('#go').onclick=()=> ctx==='intro'?toNight():toVote();
+}
+
+// ---- 밤 ----
+function toNight(){ G.round++; G.phase='night'; $('#dayLbl').textContent=`${G.round}일차`; header(`🌙 ${G.round}일차 밤`); clearLog();
+  // 노이즈
+  alive().forEach(b=>{if(b.you)return;for(const t in G.S[b.id])G.S[b.id][t]=clamp(G.S[b.id][t]+(Math.random()*2-1)*LEARNED.T.noise*(b.mafia?.3:1),0,100);});
+  logSys('🌙 밤이 깊었다. 주방의 불이 꺼진다…');
+  const r=me().role;
+  if(!me().alive) return resolveNight(botKill(),botProtect());
+  if(r==='mafia'){ renderGrid({ally:G.mafiaIds,noAlly:true,pick:(id)=>{logSys(`🦑 너는 <b>${nm(id)}</b> 접시를 노린다…`,'bad');resolveNight(id,botProtect());},title:'🍽️ 누구를 밥반찬으로?'});
+    act('<div class="ask">먹물파스타여, 밥반찬으로 만들 접시를 탭해. (동료는 빨간 표시)</div>'); }
+  else if(r==='chef'){ renderGrid({pick:(id)=>{G.youKnows[id]=G.players[id].mafia;renderGrid({});logSys(`🥢 젓가락으로 <b>${nm(id)}</b>를 휘저어 보니… ${G.players[id].mafia?'🦑 <b>먹물파스타다!</b>':'<b>평범한 파스타다.</b>'}`,G.players[id].mafia?'bad':'good');afterNightYou();},title:'🥢 누구를 맛볼까?'});
+    act('<div class="ask">셰프여, 젓가락으로 휘저어 볼 접시를 탭해.</div>'); }
+  else if(r==='wrap'){ renderGrid({includeYou:true,pick:(id)=>{G._prot=id;logSys(`📦 너는 <b>${nm(id)}</b>를 진공포장했다. 오늘 밤 안전하다.`,'good');afterNightYou();},title:'📦 누구를 지킬까?'});
+    act('<div class="ask">진공포장이여, 지킬 접시를 탭해. (자신도 가능)</div>'); }
+  else { renderGrid({}); act('<div class="ask">평범한 파스타는 조용히 잠든다…</div><div class="center"><button class="btn" id="go">아침이 오면 ▶</button></div>'); $('#go').onclick=()=>resolveNight(botKill(),botProtect()); }
+}
+function afterNightYou(){ act('<div class="center"><button class="btn" id="go">아침이 오면 ▶</button></div>'); $('#go').onclick=()=>resolveNight(me().role==='mafia'?G._kill:botKill(),me().role==='wrap'?G._prot:botProtect()); }
+function botProtect(){const w=alive().find(p=>p.role==='wrap'&&!p.you);if(!w)return -1;if(Math.random()<LEARNED.T.docSelf)return w.id;const c=alive().filter(p=>p.id!==w.id);return softmaxPick(c.map(p=>p.id),c.map(p=>100-(G.S[w.id][p.id]??50)),12*LEARNED.T.docTrust+4);}
+function botKill(){const c=aliveTown();if(!c.length||!aliveMafia().length)return -1;const sc=c.map(p=>{let a=0,n=0;alive().forEach(o=>{if(o.you)return;if(o.id!==p.id&&G.S[o.id]&&G.S[o.id][p.id]!=null){a+=G.S[o.id][p.id];n++;}});a=n?a/n:50;return(100-a)*LEARNED.M.killTrusted;});return softmaxPick(c.map(p=>p.id),sc,LEARNED.M.voteTemp);}
+
+function resolveNight(killId,protId){
+  // 봇 셰프 조사
+  const chef=alive().find(p=>p.role==='chef'&&!p.you);
+  if(chef){G.chefKnows[chef.id]=G.chefKnows[chef.id]||{};const c=alive().filter(p=>p.id!==chef.id&&G.chefKnows[chef.id][p.id]===undefined);if(c.length){const sc=c.map(p=>{const s=G.S[chef.id][p.id]??50;return -(Math.abs(s-50))*LEARNED.T.chefUncert+s*(1-LEARNED.T.chefUncert);});const t=softmaxPick(c.map(p=>p.id),sc,14);G.chefKnows[chef.id][t]=G.players[t].mafia;G.S[chef.id][t]=G.players[t].mafia?100:0;}}
+  let victim=null,saved=false;
+  if(killId>=0){ if(killId===protId){saved=true;} else if(Math.random()<LEARNED.killSuccess){G.players[killId].alive=false;victim=G.players[killId];} }
+  G.lastVictim=victim?victim.name:null;
+  G.phase='morning'; $('#dayLbl').textContent=`${G.round}일차`; header(`☀️ ${G.round}일차 아침`); clearLog(); renderGrid({});
+  if(victim){ logSys(`☀️ 아침이 밝았다. 밤사이 <b>${victim.name}</b>가 먹물에 뒤덮여 <b>밥반찬</b>이 되었다… 🍚`,'bad'); logSys(`💀 ${victim.name}의 정체는 <b>${ROLEINFO[victim.role].name}</b>였다.`); speak(`${victim.name}가 밥반찬이 되었습니다.`); }
+  else if(saved){ logSys('☀️ 아침이 밝았다. 누군가 밥반찬이 될 뻔했지만, <b>진공포장</b> 덕에 무사했다!','good'); speak('누군가 지켜졌습니다.'); }
+  else { logSys('☀️ 아침이 밝았다. 다행히 아무 일도 없었다.','good'); speak('아무 일도 없었습니다.'); }
+  const w=winner(); if(w)return setTimeout(()=>endGame(w),500);
+  act(`<div class="center"><button class="btn" id="go">낮 토론 ▶</button></div>`); $('#go').onclick=dayDiscuss;
+}
+
+// ---- 낮 토론 ----
+const ACC=["{t}, 아까부터 눈을 안 마주치네.","난 {t}가 제일 수상해.","{t} 어젯밤 유난히 조용했어.","솔직히 {t}한테서 먹물 냄새가 나.","{t}, 땀 흘리는 거 봐라.","내 촉은 {t}야.","{t} 투표가 자꾸 엉뚱한 데로 가더라.","{t} 말이 자꾸 바뀌는데?","{t}, 너무 조용히 묻어가려는 거 아냐?","{t} 아까 변명이 좀 어색했어.","{t}가 날 너무 밀어붙이던데, 켕기는 거 아냐?","왠지 {t}가 먹물일 것 같아, 느낌이.","{t}, 소스 뒤에 뭔가 숨긴 표정인데.","오늘은 {t}한테 걸어볼래.","{t} 자기소개부터 냄새났어."];
+const BWG=["{a} 말이 맞아, {t} 수상해.","나도 {t}에 한 표.","그래 오늘은 {t}로 몰자.","{a}가 콕 집으니 {t} 더 의심되네.","{t}, 분위기 너로 쏠리는 거 보이지?"];
+const QUIET=["음… 난 아직 모르겠어.","좀 더 지켜보자.","섣불리 못 정하겠다…","흠, 정보가 더 필요해.","다들 너무 성급한 거 아냐?"];
+const DEF=["난 진짜 결백해! 소스만 봐도 알잖아.","왜 날 몰아, 억울하다 진짜.","나 지목하면 진짜 먹물이 뒤에서 웃는다.","난 어젯밤 냄비 근처도 안 갔어.","증거 있어? 분위기로 몰지 마.","날 넣으면 너희 내일 후회할걸."];
+const DEATHREF=["{v} 밥반찬 된 거… 분명 노린 거야.","{v}가 당한 거 보면 먹물이 우리 중에 있어.","불쌍한 {v}… 범인 꼭 잡자.","{v}를 노렸다는 건, 걔가 뭔가 알고 있었단 거 아닐까?"];
+function dayDiscuss(){
+  G.phase='day'; header(`💬 ${G.round}일차 토론`); clearLog(); renderGrid({});
+  const lines=[]; let firstAcc=null; const accCount={};
+  if(G.lastVictim && Math.random()<0.5){ const sp=pick(alive().filter(p=>!p.you)); if(sp) lines.push({by:sp,line:pick(DEATHREF).replace('{v}',`<b>${G.lastVictim}</b>`),at:null}); }
+  alive().forEach(b=>{ if(b.you)return;
+    let c=alive().filter(p=>p.id!==b.id&&!(b.mafia&&p.mafia)); if(!c.length)return;
+    if(Math.random()<0.14){ lines.push({by:b,line:pick(QUIET),at:null}); return; }
+    const tgt=softmaxPick(c.map(p=>p.id),c.map(p=>G.S[b.id][p.id]??50),b.mafia?LEARNED.M.voteTemp:LEARNED.T.voteTemp);
+    accCount[tgt]=(accCount[tgt]||0)+1;
+    let line; if(firstAcc!=null&&Math.random()<0.4) line=pick(BWG).replace('{a}',nm(firstAcc.by)).replace('{t}',`<b>${nm(tgt)}</b>`);
+    else { line=pick(ACC).replace('{t}',`<b>${nm(tgt)}</b>`); if(firstAcc==null)firstAcc={by:b.id,at:tgt}; }
+    lines.push({by:b,at:tgt,line});
+  });
+  const hot=Object.entries(accCount).sort((a,b)=>b[1]-a[1])[0];
+  if(hot && +hot[1]>=2){ const t=G.players[+hot[0]]; if(t&&t.alive&&!t.you) lines.push({by:t,line:pick(DEF),at:null}); }
+  lines.forEach(a=>{ if(a.at==null)return; alive().forEach(b=>{if(b.you||b.mafia||b.id===a.at||b.id===a.by.id)return;G.S[b.id][a.at]=clamp((G.S[b.id][a.at]??50)+LEARNED.T.bandwagon,0,100);}); });
+  let i=0;(function st(){ if(i>=lines.length){ yourSpeech('day'); return;} logMsg(lines[i].by,`"${lines[i].line}"`); i++; setTimeout(st,qs.get('auto')?0:360); })();
+}
+function toVote(){ G.phase='vote'; header(`🗳️ ${G.round}일차 투표`); clearLog(); renderGrid({});
+  if(!me().alive){ logSys('🍚 너는 밥반찬이라 투표할 수 없다. 접시들의 선택을 지켜보자.'); act(`<div class="center"><button class="btn" id="go">개표 보기 ▶</button></div>`); $('#go').onclick=()=>resolveVote(null); return; }
+  renderGrid({pick:(id)=>resolveVote(id)}); logSys('누구를 냄비에 넣을까? 식탁에서 접시를 탭해 지목하라.');
+  act(`<div class="center"><button class="btn ghost sm" id="skip">기권</button></div>`); $('#skip').onclick=()=>resolveVote(null); }
+function resolveVote(yp){
+  const votes={},choice={}; if(yp!=null){votes[yp]=1;choice[0]=yp;}
+  alive().forEach(b=>{if(b.you)return;let c=alive().filter(p=>p.id!==b.id);if(b.mafia&&Math.random()<LEARNED.M.avoidAlly){const nc=c.filter(p=>!p.mafia);if(nc.length)c=nc;}const sc=c.map(p=>{let s=G.S[b.id][p.id]??50;if(b.mafia&&p.mafia)s-=80;return s;});const t=softmaxPick(c.map(p=>p.id),sc,b.mafia?LEARNED.M.voteTemp:LEARNED.T.voteTemp);votes[t]=(votes[t]||0)+1;choice[b.id]=t;});
+  let top=-1,cnt=-1,tie=false;for(const id in votes){const c=votes[id];if(c>cnt){cnt=c;top=+id;tie=false;}else if(c===cnt)tie=true;}
+  clearLog(); renderGrid({});
+  const breakdown=Object.entries(choice).map(([vid,tid])=>`${nm(+vid)}${+vid===0?'(나)':''} → <b>${nm(tid)}</b>`).join('<br>');
+  const tally=Object.entries(votes).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${nm(id)} <b>${c}표</b>`).join(' · ');
+  logSys(`🗳️ <b>누가 누굴 찍었나</b><br>${breakdown||'(아무도 지목 안 함)'}`);
+  logSys(`📊 집계 — ${tally}`);
+  if(top<0||tie){ logSys('표가 갈렸다. 오늘은 아무도 냄비에 넣지 않는다.','good'); act(`<div class="center"><button class="btn" id="go">🌙 다음 밤 ▶</button></div>`);$('#go').onclick=toNight;return; }
+  const ex=G.players[top];ex.alive=false;const wasM=ex.mafia;
+  alive().forEach(b=>{if(b.you||b.mafia)return;for(const vid in choice){const v=+vid;if(v===b.id)continue;if(choice[vid]===top){if(wasM)G.S[b.id][v]=clamp((G.S[b.id][v]??50)-LEARNED.T.wTrust,0,100);else G.S[b.id][v]=clamp((G.S[b.id][v]??50)+LEARNED.T.wMislynch,0,100);}else if(wasM)G.S[b.id][v]=clamp((G.S[b.id][v]??50)+LEARNED.T.wDefend,0,100);}});
+  renderGrid({});
+  logMsg(ex, pick(["이건 오해야…!","내가 먹물일 리 없잖아!","너희 후회할 거야.","…잘 가라, 친구들."]));
+  logSys(`🍲 <b>${ex.name}</b>가 냄비 속으로! 정체는… ${wasM?'🦑 <b>먹물파스타였다!</b>':'😢 <b>평범한 파스타였다…</b>'}`,wasM?'good':'bad');
+  speak(`${ex.name}는 ${wasM?'먹물파스타였습니다':'평범한 파스타였습니다'}.`);
+  const w=winner();if(w)return setTimeout(()=>endGame(w),600);
+  act(`<div class="center"><button class="btn" id="go">🌙 다음 밤 ▶</button></div>`);$('#go').onclick=toNight;
+}
+
+function endGame(w){show('over');const youWin=(me().mafia&&w==='mafia')||(!me().mafia&&w==='town');
+  const list=G.players.map(p=>`<div style="padding:2px 0">${p.alive?'🟢':'🍚'} ${p.name} — ${ROLEINFO[p.role].name}${p.you?' <b>(나)</b>':''}</div>`).join('');
+  $('#overCard').innerHTML=`<div style="font-size:50px">${w==='town'?'🍝':'🦑'}</div><div class="rn">${w==='town'?'파스타팀 승리!':'먹물파스타 승리!'}</div><div class="team ${youWin?'t':'m'}" style="font-size:16px;margin:6px 0">${youWin?'🎉 너의 승리!':'💀 너의 패배…'}</div><div style="text-align:left;font-size:13px;color:#5f574a;margin-top:6px">${list}</div>`;
+  speak(youWin?'당신의 승리입니다.':'아쉽게 패배했습니다.');}
+$('#again').onclick=()=>location.reload();
+$('#mut').onclick=()=>{G.muted=!G.muted;$('#mut').textContent=G.muted?'🔇 음소거':'🔊 소리';if(G.muted&&'speechSynthesis'in window)speechSynthesis.cancel();};
+
+function openInfo(){
+  const order=['mafia','chef','wrap','citizen'];
+  $('#modal').innerHTML=`<h2>🍝 역할 설명</h2><p style="text-align:center;font-size:12.5px;color:#8a7d64;margin-bottom:8px">8접시 · 먹물파스타 2 · 셰프 1 · 진공포장 1 · 평범한 파스타 4</p>`
+    +order.map(r=>{const i=ROLEINFO[r];return `<div class="rc"><div class="ic">${i.icon}</div><div><div class="t">${i.name}<span style="color:${i.cls==='m'?'#C0442E':'#5E8F5A'}">${i.team}</span></div><div class="d">${i.desc}</div><div class="w">🎯 ${i.win}</div></div></div>`;}).join('')
+    +`<div style="font-size:12.5px;color:#5f574a;margin-top:12px;line-height:1.6"><b>흐름</b> · 1일차: 자기소개(거짓·진실 섞어 헷갈리게) → 바로 밤. 2일차부터: 밤(능력 사용) → 아침(결과 공개) → 낮 토론·내 발언 → 투표로 한 접시를 냄비에.</div>`
+    +`<div class="center"><button class="btn sm" id="closeOv" style="margin-top:14px">닫기</button></div>`;
+  $('#ov').classList.add('on'); $('#closeOv').onclick=()=>$('#ov').classList.remove('on');
+}
+document.addEventListener('click',e=>{ if(e.target.id==='info')openInfo(); if(e.target.id==='ov')$('#ov').classList.remove('on'); });
+
+if(qs.get('auto'))$('#startBtn').click();
+</script>
+</body>
+</html>
